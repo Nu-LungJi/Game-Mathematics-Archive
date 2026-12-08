@@ -65,8 +65,8 @@ P_{world}=O+xB_x+yB_y
 
 **통과 기준**
 
-- [ ] 월드 총구는 (9,4)다.
-- [ ] 그림에서 로컬 X축과 Y축의 방향을 올바르게 표현한다.
+- ✅ 월드 총구는 (9,4)다.
+- ✅ 그림에서 로컬 X축과 Y축의 방향을 올바르게 표현한다.
 
 ### 2일차 · 변환 행렬과 적용 순서
 
@@ -105,9 +105,9 @@ R=\begin{bmatrix}0&-1&0\\1&0&0\\0&0&1\end{bmatrix}
 
 **통과 기준**
 
-- [ ] TR은 (3,1)이다.
-- [ ] RT는 (0,4)다.
-- [ ] 변환 순서에 따라 결과가 달라지는 이유를 설명할 수 있다.
+- ✅ TR은 (3,1)이다.
+- ✅ RT는 (0,4)다.
+- ✅ 변환 순서에 따라 결과가 달라지는 이유를 설명할 수 있다.
 
 ### 3일차 · 총구의 월드 좌표 변환
 
@@ -154,8 +154,38 @@ Muzzle Local: (2, 0)
 Muzzle World: (5, 4)
 ```
 
-- [ ] 월드 총구는 (5,4)다.
-- [ ] 직접 계산한 결과와 콘솔 출력이 일치한다.
+- ✅ 월드 총구는 (5,4)다.
+- ✅ 직접 계산한 결과와 콘솔 출력이 일치한다.
+
+<details>
+<summary>구현 결과</summary>
+  
+```cpp
+{
+        Vector2D Pos = { 5.f, 2.f };
+        double Rotation = 90.f;
+        double Radian = Rotation * (std::numbers::pi / 180.f);
+        Vector3D LocalPosin = {2.f, 0.f, 1.f };
+        
+        Matrix3x3 RotMat = {
+            cosf(Radian), -sinf(Radian), 0.f, 
+            sinf(Radian), cosf(Radian), 0.f, 
+            0.f, 0.f,1.f
+        };
+        
+        Matrix3x3 PosMat = {
+            1.f, 0.f, Pos.X,
+            0.f, 1.f, Pos.Y,
+            0.f, 0.f, 1.f
+        };
+        
+        Matrix3x3 Combined = PosMat * RotMat;
+        Vector3D NewPos = Combined * LocalPosin;
+        
+        std::cout << NewPos.X << " " << NewPos.Y << '\n';
+}
+```
+</details>
 
 ### 4일차 · 부모와 자식
 
@@ -204,9 +234,54 @@ Turret Pos: (13, 1)
 Muzzle Pos: (12, 1)
 ```
 
-- [ ] 월드 포탑은 (10,2)다.
-- [ ] 월드 총구는 (9,2)다.
-- [ ] 차체 이동이 포탑과 총구에 함께 반영된다.
+- ✅ 월드 포탑은 (10,2)다.
+- ✅ 월드 총구는 (9,2)다.
+- ✅ 차체 이동이 포탑과 총구에 함께 반영된다.
+
+<details>
+<summary>구현 결과</summary>
+  
+```cpp
+{
+        double Rotation = 90.f;
+        double Radian = Rotation * (std::numbers::pi / 180.f);
+        Matrix3x3 ParentWorldPos = {
+            1.f, 0.f, 13.f,
+            0.f, 1.f, -1.f,
+            0.f, 0.f, 1.f
+        };
+        Matrix3x3 ParentWorldRot = {
+            cosf(Radian), -sinf(Radian), 0.f, 
+            sinf(Radian), cosf(Radian), 0.f, 
+            0.f, 0.f,1.f
+        };
+        
+        Matrix3x3 TurretWorldPos = {
+            1.f, 0.f, 2.f,
+            0.f, 1.f, 0.f,
+            0.f, 0.f, 1.f
+        };
+        Matrix3x3 TurretWorldRot = {
+            cosf(Radian), -sinf(Radian), 0.f, 
+            sinf(Radian), cosf(Radian), 0.f, 
+            0.f, 0.f,1.f
+        };
+        
+        Matrix3x3 Combined = ParentWorldPos * ParentWorldRot;
+        Matrix3x3 TurretLocal = TurretWorldPos * TurretWorldRot;
+        Matrix3x3 TurretWorld = Combined * TurretLocal;
+        std::cout << "Turret Pos : " << TurretWorld.x13 << " " << TurretWorld.x23 << '\n';
+        
+        Matrix3x3 MuzzleWorldPos = {
+            1.f, 0.f, 1.f,
+            0.f, 1.f, 0.f,
+            0.f, 0.f, 1.f
+        };
+        Matrix3x3 MuzzleWorld = TurretWorld * MuzzleWorldPos;
+        std::cout << "Muzzle Pos : " << MuzzleWorld.x13 << " " << MuzzleWorld.x23 << '\n';
+}
+```
+</details>
 
 ### 5일차 · 점과 방향
 
@@ -249,9 +324,43 @@ Point Result: (5, 4, 1)
 Direction Result: (0, 2, 0)
 ```
 
-- [ ] 점의 xy는 (5,4)다.
-- [ ] 방향의 xy는 (0,2)다.
-- [ ] 이동량은 점에만 더해진다.
+- ✅ 점의 xy는 (5,4)다.
+- ✅ 방향의 xy는 (0,2)다.
+- ✅ 이동량은 점에만 더해진다.
+
+<details>
+<summary>구현 결과</summary>
+  
+```cpp
+{
+        Vector4D Point = {2.0, 0.0, 1.0, 1.0};
+        Vector4D Vector = {2.0, 0.0, 0.0, 0.0};
+        
+        double Rotation = 90.f;
+        double Radian = Rotation * (std::numbers::pi / 180.f);
+        Matrix4x4 RotMat = {
+            cosf(Radian), -sinf(Radian), 0.f, 0.f,
+            sinf(Radian), cosf(Radian), 0.f, 0.f,
+            0.f, 0.f,1.f, 0.f,
+            0.f, 0.f,0.f, 1.f,
+        };
+        Matrix4x4 PosMat = {
+            1.f, 0.f, 0.f, 5.f,
+            0.f, 1.f, 0.f, 2.f,
+            0.f, 0.f, 1.f, 0.f,
+            0.f, 0.f, 0.f, 1.f
+        };
+        
+        Matrix4x4 Combined = PosMat * RotMat;
+        
+        Vector4D PointResult = Combined * Point;
+        Vector4D VectorResult = Combined * Vector;
+        
+        std::cout << "Point Result : " << PointResult.X << " " << PointResult.Y << " " << PointResult.Z << " " << PointResult.W << '\n';
+        std::cout << "Vector Result : " << VectorResult.X << " " << VectorResult.Y << " " << VectorResult.Z << " " << VectorResult.W << '\n';
+}
+```
+</details>
 
 ### 6일차 · 역변환
 
@@ -306,8 +415,44 @@ Point 2 Error: 0.0000
 Point 3 Error: 0.0000
 ```
 
-- [ ] 총구는 (2,0)으로 복원된다.
-- [ ] 세 점 모두 원래 좌표와 성분별 오차 0.0001 이내다.
+- ✅ 총구는 (2,0)으로 복원된다.
+- ✅ 세 점 모두 원래 좌표와 성분별 오차 0.0001 이내다.
+
+<details>
+<summary>구현 결과</summary>
+  
+```cpp
+{
+        Vector2D Pos = { 5.f, 2.f };
+        double Rotation = 90.f;
+        double Radian = Rotation * (std::numbers::pi / 180.f);
+        Vector3D LocalPosin = {2.f, 0.f, 1.f };
+        
+        Matrix3x3 RotMat = {
+            cosf(Radian), -sinf(Radian), 0.f, 
+            sinf(Radian), cosf(Radian), 0.f, 
+            0.f, 0.f,1.f
+        };
+        
+        Matrix3x3 PosMat = {
+            1.f, 0.f, Pos.X,
+            0.f, 1.f, Pos.Y,
+            0.f, 0.f, 1.f
+        };
+        
+        Matrix3x3 Combined = PosMat * RotMat;
+        Vector3D NewPos = Combined * LocalPosin;
+        
+        std::cout << NewPos.X << " " << NewPos.Y << '\n';
+        
+        Matrix3x3 InverseMat;
+        Combined.TryInverse(InverseMat);
+        Vector3D Past = InverseMat * NewPos;
+        
+        std::cout << Past.X << " " << Past.Y << '\n';
+}
+```
+</details>
 
 #### 이번 주 실험 기록
 
